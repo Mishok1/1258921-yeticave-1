@@ -1,6 +1,8 @@
 create DATABASE yeticave
-  DEFAULT CHARACTER SET uft8
-  DEFAULT COLLATE utf8_general_ci;
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE yeticave;
 
 CREATE TABLE categories (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -8,35 +10,43 @@ CREATE TABLE categories (
   code VARCHAR(128) NOT NULL UNIQUE
 );
 
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  email VARCHAR(128) NOT NULL UNIQUE,
+  name VARCHAR(128),
+  password VARCHAR(255),
+  contact_info JSON
+  -- created_lots INT,
+  -- bet_id INT,
+  -- FOREIGN KEY (created_lots) REFERENCES lots (id),
+  -- FOREIGN KEY (bet_id) REFERENCES bets (id)
+);
+
 CREATE TABLE lots (
   id INT AUTO_INCREMENT PRIMARY KEY,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  title VARCHAR(128),
+  title VARCHAR(128) NOT NULL,
   description TEXT,
   image_src TEXT,
-  start_price INT,
-  end_date TIMESTAMP,
-  bid_increment INT,
-  FOREIGN KEY (author_id) REFERENCES user (id),
-  FOREIGN KEY (winner_id) REFERENCES user (id),
-  FOREIGN KEY (category_id) REFERENCES category (id)
+  start_price INT NOT NULL,
+  price INT,
+  expiration_date TIMESTAMP NOT NULL,
+  bid_increment INT DEFAULT 1,
+  author_id INT NOT NULL,
+  winner_id INT,
+  category_id INT NOT NULL,
+  FOREIGN KEY (author_id) REFERENCES users (id),
+  FOREIGN KEY (winner_id) REFERENCES users (id),
+  FOREIGN KEY (category_id) REFERENCES categories (id)
 );
 
 CREATE TABLE bets (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  created_at TIMESTAMP,
-  sum INT,
-  FOREIGN KEY (user_id) REFERENCES user (id),
-  FOREIGN KEY (lot_id) REFERENCES lots(id)
-);
-
-CREATE TABLE users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  created_at TIMESTAMP,
-  email VARCHAR(128),
-  name VARCHAR(128),
-  password VARCHAR(255),
-  contact_info JSON,
-  FOREIGN KEY (created_lots) REFERENCES lots (id),
-  FOREIGN KEY (bets) REFERENCES bets (id)
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  amount INT NOT NULL,
+  user_id INT NOT NULL,
+  lot_id INT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users (id),
+  FOREIGN KEY (lot_id) REFERENCES lots (id)
 );
