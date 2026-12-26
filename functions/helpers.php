@@ -19,10 +19,9 @@ declare(strict_types=1);
  */
 function is_date_valid(string $date): bool
 {
-    $format_to_check = 'Y-m-d';
-    $dateTimeObj = date_create_from_format($format_to_check, $date);
+    $dateTime = date_create_from_format('Y-m-d', $date);
 
-    return $dateTimeObj !== false && array_sum(date_get_last_errors()) === 0;
+    return $dateTime !== false && $dateTime->format('Y-m-d') === $date;
 }
 
 /**
@@ -178,7 +177,7 @@ function getLastActiveLots(mysqli $connection): array
 
 function getCategories(mysqli $connection): array
 {
-    $sql = "SELECT title, code FROM categories";
+    $sql = "SELECT id, title, code FROM categories";
 
     return getData($connection, $sql);
 }

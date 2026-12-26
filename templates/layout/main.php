@@ -46,7 +46,7 @@ $main_footer = include_template('./layout/_main-footer.php', [
 
     <?= $main_footer ?>
 
-    <script src="../../front/flatpickr.js"></script>
+    <!-- <script src="../../front/flatpickr.js"></script> -->
     <script src="../../front/script.js"></script>
 </body>
 

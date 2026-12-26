@@ -29,3 +29,23 @@ function hsc(mixed  $value): mixed
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+function addLot(mysqli $connection, array $data, string $image, int $authorId): int
+{
+    $sql = "INSERT INTO lots (title, description, image_src, start_price, bid_increment, expiration_date, category_id, author_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+    $stmt = mysqli_prepare($connection, $sql);
+    mysqli_stmt_execute($stmt, [
+        $data['lot-name'],
+        $data['message'],
+        $image,
+        $data['lot-rate'],
+        $data['lot-step'],
+        $data['lot-date'],
+        $data['category'],
+        $authorId,
+    ]);
+
+    return (int)mysqli_insert_id($connection);
+}
