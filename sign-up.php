@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 require_once './functions/helpers.php';
 require_once './mocks/data.php';
+require_once './functions/session.php';
 require_once './functions/index.php';
 require_once './functions/consts.php';
 require_once './database/config.php';
+
+if ($is_auth) {
+    http_response_code(403);
+    exit();
+}
 
 date_default_timezone_set('Europe/Moscow');
 

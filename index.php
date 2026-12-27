@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once './functions/helpers.php';
 require_once './mocks/data.php';
+require_once './functions/session.php';
 require_once './functions/index.php';
 require_once './functions/consts.php';
 require_once './database/config.php';
