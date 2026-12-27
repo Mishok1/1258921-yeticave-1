@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once './functions/helpers.php';
 require_once './mocks/data.php';
+require_once './functions/session.php';
 require_once './functions/index.php';
 require_once './functions/consts.php';
 require_once './database/config.php';
@@ -30,6 +31,7 @@ $categories = getCategories($connection);
 $page_content = include_template('lot.php', [
     'lot' => $lot,
     'categories' => $categories,
+    'is_auth' => $is_auth,
 ]);
 
 $layout_content = include_template('./layout/main.php', [

@@ -69,3 +69,11 @@ function addUser(mysqli $connection, array $data): void
         json_encode($data['message'], JSON_UNESCAPED_UNICODE),
     ]);
 }
+
+function getUserByEmail(mysqli $connection, string $email): ?array
+{
+    $stmt = mysqli_prepare($connection, "SELECT id, name, password FROM users WHERE email = ?");
+    mysqli_stmt_execute($stmt, [$email]);
+
+    return mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+}
