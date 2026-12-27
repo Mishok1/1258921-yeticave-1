@@ -49,3 +49,23 @@ function addLot(mysqli $connection, array $data, string $image, int $authorId): 
 
     return (int)mysqli_insert_id($connection);
 }
+
+function isEmailTaken(mysqli $connection, string $email): bool
+{
+    $stmt = mysqli_prepare($connection, "SELECT id FROM users WHERE email = ?");
+    mysqli_stmt_execute($stmt, [$email]);
+
+    return mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) !== null;
+}
+
+function addUser(mysqli $connection, array $data): void
+{
+    $sql = "INSERT INTO users (email, password, name, contact_info) VALUES (?, ?, ?, ?)";
+    $stmt = mysqli_prepare($connection, $sql);
+    mysqli_stmt_execute($stmt, [
+        $data['email'],
+        password_hash($data['password'], PASSWORD_DEFAULT),
+        $data['name'],
+        json_encode($data['message'], JSON_UNESCAPED_UNICODE),
+    ]);
+}
