@@ -77,3 +77,17 @@ function getUserByEmail(mysqli $connection, string $email): ?array
 
     return mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 }
+
+function searchLots(mysqli $connection, string $search): array
+{
+    $sql = "SELECT l.*, c.title AS category
+            FROM lots l
+            JOIN categories c ON l.category_id = c.id
+            WHERE MATCH(l.title, l.description) AGAINST(?)
+              AND l.expiration_date > NOW()";
+
+    $stmt = mysqli_prepare($connection, $sql);
+    mysqli_stmt_execute($stmt, [$search]);
+
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
