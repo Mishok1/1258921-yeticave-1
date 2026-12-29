@@ -26,12 +26,43 @@ if (!$lot) {
     exit();
 }
 
+$bets = getLotBets($connection, $id);
+$errors = [];
+$cost = '';
+$minBet = (int)($lot['price'] ?? $lot['start_price']) + (int)$lot['bid_increment'];
+
+$canBet = $is_auth
+    && strtotime($lot['expiration_date']) > time()
+    && (int)$lot['author_id'] !== (int)$_SESSION['user']['id']
+    && (int)($bets[0]['user_id'] ?? 0) !== (int)$_SESSION['user']['id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$canBet) {
+        http_response_code(403);
+        exit();
+    }
+
+    $cost = trim($_POST['cost'] ?? '');
+
+    if (filter_var($cost, FILTER_VALIDATE_INT, ['options' => ['min_range' => $minBet]]) === false) {
+        $errors['cost'] = 'Введите целое число не меньше ' . $minBet;
+    } else {
+        addBet($connection, (int)$cost, (int)$_SESSION['user']['id'], $id);
+        header('Location: lot.php?id=' . $id);
+        exit();
+    }
+}
+
 $categories = getCategories($connection);
 
 $page_content = include_template('lot.php', [
     'lot' => $lot,
     'categories' => $categories,
     'is_auth' => $is_auth,
+    'canBet' => $canBet,
+    'bets' => $bets,
+    'errors' => $errors,
+    'cost' => $cost,
 ]);
 
 $layout_content = include_template('./layout/main.php', [
