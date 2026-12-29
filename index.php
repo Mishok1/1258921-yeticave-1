@@ -13,6 +13,7 @@ date_default_timezone_set('Europe/Moscow');
 
 
 $connection = db_connect("127.0.0.1", "root", "NewPass123", "yeticave", 3306);
+require_once './getwinner.php';
 
 $lots = getLastActiveLots($connection);
 
