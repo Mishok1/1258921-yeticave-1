@@ -77,3 +77,63 @@ function getUserByEmail(mysqli $connection, string $email): ?array
 
     return mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 }
+
+function searchLots(mysqli $connection, string $search): array
+{
+    $sql = "SELECT l.*, c.title AS category
+            FROM lots l
+            JOIN categories c ON l.category_id = c.id
+            WHERE MATCH(l.title, l.description) AGAINST(?)
+              AND l.expiration_date > NOW()";
+
+    $stmt = mysqli_prepare($connection, $sql);
+    mysqli_stmt_execute($stmt, [$search]);
+
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
+
+function getLotBets(mysqli $connection, int $lotId): array
+{
+    $sql = "SELECT b.amount, b.created_at, b.user_id, u.name
+            FROM bets b
+            JOIN users u ON b.user_id = u.id
+            WHERE b.lot_id = ?
+            ORDER BY b.id DESC";
+
+    $stmt = mysqli_prepare($connection, $sql);
+    mysqli_stmt_execute($stmt, [$lotId]);
+
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
+
+function addBet(mysqli $connection, int $amount, int $userId, int $lotId): void
+{
+    mysqli_begin_transaction($connection);
+
+    $stmt = mysqli_prepare($connection, "INSERT INTO bets (amount, user_id, lot_id) VALUES (?, ?, ?)");
+    mysqli_stmt_execute($stmt, [$amount, $userId, $lotId]);
+
+    $stmt = mysqli_prepare($connection, "UPDATE lots SET price = ? WHERE id = ?");
+    mysqli_stmt_execute($stmt, [$amount, $lotId]);
+
+    mysqli_commit($connection);
+}
+
+function getUserBets(mysqli $connection, int $userId): array
+{
+    $sql = "SELECT b.amount, b.created_at, l.id AS lot_id, l.title, l.image_src,
+               l.expiration_date, c.title AS category,
+               u.contact_info AS contacts,
+               (l.winner_id = b.user_id AND b.amount = l.price) AS is_win
+        FROM bets b
+        JOIN lots l ON b.lot_id = l.id
+        JOIN categories c ON l.category_id = c.id
+        JOIN users u ON l.author_id = u.id
+        WHERE b.user_id = ?
+        ORDER BY b.id DESC";
+
+    $stmt = mysqli_prepare($connection, $sql);
+    mysqli_stmt_execute($stmt, [$userId]);
+
+    return mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+}
